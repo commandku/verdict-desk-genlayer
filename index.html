@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdict Desk for GenLayer</title>
+  <meta name="description" content="A public verdict desk for claim checks and milestone reviews on GenLayer Studio Next. Built by gracetyn.">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <nav>
+      <strong>Verdict Desk</strong>
+      <span>GenLayer Studio Next</span>
+    </nav>
+    <div class="hero-grid">
+      <section>
+        <p class="eyebrow">Built by gracetyn</p>
+        <h1>Public verdicts for claims and milestones.</h1>
+        <p class="lead">Two live Intelligent Contracts fetch public evidence, ask validators to judge it with an LLM, agree on one verdict, and store a receipt anyone can audit.</p>
+        <div class="actions">
+          <a href="#prepare">Prepare a check</a>
+          <a class="ghost" href="#receipts">View live receipts</a>
+        </div>
+      </section>
+      <aside class="panel stats">
+        <div><strong>2</strong><span>live contracts</span></div>
+        <div><strong>3</strong><span>finalized receipts</span></div>
+        <div><strong>61997</strong><span>Studio Next chain</span></div>
+        <div><strong>0</strong><span>funds held</span></div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards" aria-label="Live contracts">
+      <article class="card">
+        <p class="tag">Claim checks</p>
+        <h2>Claim Receipt Registry</h2>
+        <p>Checks one factual claim against one HTTPS source. Verdicts are SUPPORTED, CONTRADICTED, or NOT_ENOUGH_EVIDENCE.</p>
+        <code>0x6c25Bf268392E7fC959534c32E0431F6C2C80992</code>
+        <div class="links">
+          <a href="https://explorer-studio-next.genlayer.com/address/0x6c25Bf268392E7fC959534c32E0431F6C2C80992">Explorer</a>
+          <a href="https://github.com/commandku/claim-receipt-registry">GitHub</a>
+        </div>
+      </article>
+      <article class="card">
+        <p class="tag">Milestone reviews</p>
+        <h2>Milestone Verdict Registry</h2>
+        <p>Checks one grant or bounty milestone against one evidence page. Verdicts are DELIVERED, PARTIALLY_DELIVERED, or NOT_DELIVERED.</p>
+        <code>0x2411dC37eeD3fA6a8F9c6cC3D5d5f4B1c2E38A4f</code>
+        <div class="links">
+          <a href="https://explorer-studio-next.genlayer.com/address/0x2411dC37eeD3fA6a8F9c6cC3D5d5f4B1c2E38A4f">Explorer</a>
+          <a href="https://github.com/commandku/milestone-verdict-registry">GitHub</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" aria-label="Live contract reads">
+      <p class="eyebrow">Live contract calls</p>
+      <h2>Reading Studio Next from this page.</h2>
+      <p id="live-status">Preparing live reads.</p>
+      <div class="cards">
+        <article class="card">
+          <p class="tag">Claim Receipt Registry</p>
+          <h3>get_count: <span id="claim-live-count">loading</span></h3>
+          <p>Latest receipt</p>
+          <code id="claim-live-latest">loading</code>
+        </article>
+        <article class="card">
+          <p class="tag">Milestone Verdict Registry</p>
+          <h3>get_count: <span id="milestone-live-count">loading</span></h3>
+          <p>Latest receipt</p>
+          <code id="milestone-live-latest">loading</code>
+        </article>
+      </div>
+      <div class="actions">
+        <button id="refresh-live" type="button">Refresh live reads</button>
+      </div>
+    </section>
+
+    <section id="prepare" class="panel">
+      <p class="eyebrow">Prepare a Studio call</p>
+      <h2>Build the exact inputs before you click.</h2>
+      <p>Verdict Desk prepares the method name and arguments for GenLayer Studio. You review the inputs, open Studio, paste them into the write method, and approve with your own wallet. This page never asks for a private key.</p>
+      <form id="prep-form">
+        <label>
+          Check type
+          <select id="check-type">
+            <option value="claim">Claim check</option>
+            <option value="milestone">Milestone review</option>
+          </select>
+        </label>
+        <label>
+          <span id="statement-label">Claim</span>
+          <textarea id="statement" rows="3" maxlength="500" required>This page collects short, complete contracts for patterns that come up in almost every GenLayer project.</textarea>
+        </label>
+        <label>
+          Evidence URL
+          <input id="evidence-url" type="url" maxlength="500" required value="https://docs.genlayer.com/developers/intelligent-contracts/examples/snippets.md">
+        </label>
+        <button type="submit">Prepare payload</button>
+      </form>
+      <div class="payload-wrap">
+        <pre id="payload" aria-live="polite"></pre>
+        <button id="copy-payload" type="button">Copy payload</button>
+        <a class="studio-link" href="https://studio-next.genlayer.com/run-debug">Open Studio Next</a>
+      </div>
+      <p id="form-note" class="note"></p>
+    </section>
+
+    <section id="receipts" class="panel">
+      <p class="eyebrow">Live receipts</p>
+      <h2>Finalized verdicts already on Studio Next.</h2>
+      <div class="filters" role="group" aria-label="Receipt filters">
+        <button type="button" data-filter="ALL" class="active">All</button>
+        <button type="button" data-filter="SUPPORTED">Supported</button>
+        <button type="button" data-filter="DELIVERED">Delivered</button>
+        <button type="button" data-filter="NOT_ENOUGH_EVIDENCE">Not enough evidence</button>
+      </div>
+      <label class="search">
+        Search receipts
+        <input id="receipt-search" type="search" placeholder="Search claim, milestone, verdict, or source">
+      </label>
+      <div id="receipt-list" class="receipt-list"></div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">How consensus works</p>
+      <h2>Small verdict, public receipt.</h2>
+      <ol class="steps">
+        <li>A reviewer submits a statement and one public HTTPS evidence page.</li>
+        <li>Validators independently fetch the page and judge it with an LLM.</li>
+        <li>Validators must agree on the verdict field only.</li>
+        <li>The contract stores the verdict, evidence note, source, and submitter.</li>
+        <li>Anyone can read the receipt back with get_count, get_record, and get_latest.</li>
+      </ol>
+      <p class="note">Testnet only. The contracts hold no funds. No token, payout, allocation, or reward is promised.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Verdict Desk for GenLayer</span>
+    <span>Built by gracetyn</span>
+  </footer>
+  <script src="assets/app.js"></script>
+  <script type="module" src="assets/live.js"></script>
+</body>
+</html>
